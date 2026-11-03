@@ -1,0 +1,67 @@
+.hello_page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background-image: url("images/banner.png");
+    align-items: center;
+    font-family: 'Helvetica';
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    min-height: 100vh;
+    background-size: cover;
+    background-position: center top;
+}
+
+.hello_text {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    top: 32vh;
+    font-size: 7dvh;
+    font-weight: bold;
+    height: fit-content;
+}
+
+.start_using {
+    position: relative;
+    top: 50vh;
+    background-color: #bb91ff;
+    width: 20vw;
+    height: 50px;
+    border: none;
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    color: black;
+}
+
+@media (max-width: 768px) {
+    .hello_text {
+        top: 27vh;
+        font-size: 4dvh;
+        padding-left: 25px;
+        padding-right: 25px;
+    }
+    .start_using {
+        width: 60vw;
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1280px) {
+    .hello_text {
+        top: 27vh;
+        font-size: 5.5dvh;
+        padding-left: 25px;
+        padding-right: 25px;
+    }
+    .start_using {
+        width: 35vw;
+    }
+}

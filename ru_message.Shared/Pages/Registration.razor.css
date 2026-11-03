@@ -1,0 +1,253 @@
+.reg_page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-image: url("images/banner-2.png");
+    font-family: 'Helvetica';
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    min-height: 100vh;
+    width: 100%;
+    background-size: cover;
+    background-position: center top;
+}
+
+.autho_text {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    top: 10px;
+    font-size: 5dvh;
+    font-weight: bold;
+    height: fit-content;
+}
+
+::deep .autho_panel {
+    width: 50vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    justify-content: center;
+    align-items: center;
+    top: 20px;
+}
+.input-label {
+    position: relative;
+    width: 100%;
+    min-height: 50px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+}
+.input-label input {
+    height: 50px;
+    flex-shrink: 0;
+}
+.message {
+    font-size: 14px;
+    margin: 0;
+    padding: 0;
+    margin-top: 5px;
+    margin-left: 15px;
+}
+
+.or {
+    position: relative;
+    padding: 0;
+    color: #7d7d7d;
+}
+.use_data {
+    border-radius: 25px;
+    border: 2px solid #2c0073;
+    padding-left: 15px;
+    font-size: 16px;
+    width: 100%;
+    height: 100%;
+}
+.use_username {
+    border-radius: 25px;
+    border: 2px solid #2c0073;
+    padding-left: 15px;
+    font-size: 16px;
+    width: 100%;
+    height: 100%;
+}
+.use_password {
+    border-radius: 25px;
+    border: 2px solid #2c0073;
+    padding-left: 15px;
+    font-size: 16px;
+    width: 100%;
+    height: 100%;
+}
+
+.nav_menu {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    width: 50vh;
+    height: 200px;
+    top: 20px;
+}
+
+.agree {
+    display: flex;
+    position: relative;
+    top: 40px;
+    height: 50px;
+    align-items: center;
+}
+
+.agree .or {
+    margin: 0;
+}
+
+.back {
+    top: 20px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20vh;
+    height: 50px;
+    border-radius: 25px;
+    background-color: #bb91ff;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    padding-left: 15px;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: bold;
+    color: black;
+}
+.reg {
+    top: 20px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 25vh;
+    height: 50px;
+    border: 2px solid #9654fe;
+    border-radius: 25px;
+    background-color: #FFF;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    padding-left: 15px;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: bold;
+    color: black;
+}
+.vait {
+    top: 20px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 25vh;
+    height: 50px;
+    border: 2px solid #9654fe;
+    border-radius: 25px;
+    background-color: #FFF;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    padding-left: 15px;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: bold;
+    color: black;
+    opacity: 0.5;
+}
+
+@media (max-width: 368px) {
+    .back {
+        width: 12.5vh;
+        top: 60px;
+    }
+    .reg {
+        width: 16vh;
+    }
+    .nav_menu {
+        top: 50px;
+        width: 30vh;
+    }
+}
+
+@media (max-width: 768px) {
+    .nav_menu {
+        top: 50px;
+        width: 35wh;
+    }
+    .back {
+        width: 10vh;
+        align-items: center;
+        justify-content: center;
+        padding-left: 0;
+        font-size: 14px;
+        top: 60px;
+    }
+    .reg {
+        width: 15vh;
+        align-items: center;
+        justify-content: center;
+        padding-left: 0;
+        font-size: 14px;
+    }
+    .vait {
+        width: 15vh;
+        align-items: center;
+        justify-content: center;
+        padding-left: 0;
+        font-size: 14px;
+        top: 60px;
+    }
+    .come_on_register {
+        top: 90px;
+    }
+}
+
+@media (max-width: 500px) {
+    ::deep .autho_panel {
+        width: 75%;
+    }
+    .autho_text {
+        font-size: 4dvh;
+    }
+    .nav_menu {
+        top: 50px;
+    }
+}
+
+@media (min-width: 501px) and (max-width: 768px) {
+    ::deep .autho_panel {
+        width: 60%;
+    }
+    .autho_text {
+        font-size: 4dvh;
+    }
+}
+
+@media (max-height: 768px) {
+    .autho_text {
+        top: 50px;
+    }
+    ::deep .autho_panel {
+        top: 70px;
+    }
+    .come_on_register {
+        top: 80px;
+    }
+}
+
+@media (max-width: 1600px) {
+    .nav_menu {
+        top: 50px;
+    }
+}

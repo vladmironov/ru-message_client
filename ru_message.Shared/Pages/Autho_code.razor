@@ -1,0 +1,194 @@
+@page "/code"
+@inject HttpClient httpClient
+@using ru_message.Shared.Models
+@inject Scoped_Data scoped_Data
+@inject NavigationManager Navigation
+
+<PageTitle> ru-message | Введите проверочный код </PageTitle>
+
+<div class="code_page"> 
+
+    <p class="autho_text" align="center"> Введите 5-значный код проверки </p>
+
+    <form class='enter_code'>
+        <input type="text" class="num" @bind="number_1" maxlength="1" @ref="input1" @bind:after="() => OnInput(0)" @bind:event="oninput"/>
+        <input type="text" class="num" @bind="number_2" maxlength="1" @ref="input2" @bind:after="() => OnInput(1)" @bind:event="oninput"/>
+        <input type="text" class="num" @bind="number_3" maxlength="1" @ref="input3" @bind:after="() => OnInput(2)" @bind:event="oninput"/>
+        <input type="text" class="num" @bind="number_4" maxlength="1" @ref="input4" @bind:after="() => OnInput(3)" @bind:event="oninput"/>
+        <input type="text" class="num" @bind="number_5" maxlength="1" @ref="input5" @bind:after="() => OnInput(4)" @bind:event="oninput"/>
+    </form>
+    
+    @if (check == false)
+    {
+        <button class="vait" disabled> Проверить код </button>
+    }
+    else if (block == false)
+    {
+        <button class="back" @onclick=Check> Проверить код </button>
+    }
+    else
+    {
+        <button class="vait" disabled> Проверить код </button>
+
+        <div class="text"> 
+            @if (message.Contains("{{resend}}"))
+            {
+                var parts = message.Split("{{resend}}");
+                @parts[0]
+                <a @onclick="ResendCode"> новый код </a>
+                @parts[1]
+            }
+            else
+            {
+                @message @FormatTime(secondsLeft)
+            }
+        </div>
+    }
+    
+</div>
+
+@code {
+    // Переменные для кода
+    // ----------------------------------
+    private string message = "";
+    private CancellationTokenSource? _cts;
+    private bool block = false;
+    private string number_1 { get; set; }
+    private string number_2 { get; set; }
+    private string number_3 { get; set; }
+    private string number_4 { get; set; }
+    private string number_5 { get; set; }
+    private string code() { return number_1 + number_2 + number_3 + number_4 + number_5; }
+    private int secondsLeft = 0;
+    private int seconds = 60;
+    private string FormatTime(int seconds)
+    {
+        var m = seconds / 60;
+        var s = seconds % 60;
+        return $"{m:00}:{s:00}";
+    }
+    private bool check = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (string.IsNullOrEmpty(scoped_Data.Login) || string.IsNullOrEmpty(scoped_Data.Password))
+        {
+            Navigation.NavigateTo("/register");
+            return;
+        }
+        else
+        {
+            Timer(90, false);
+        }
+    }
+
+    private async Task Timer(int seconds, bool resendOnEnd)
+    {
+        _cts?.Cancel();
+        _cts = new CancellationTokenSource();
+        var token = _cts.Token;
+
+        block = resendOnEnd;
+        secondsLeft = seconds;
+        await InvokeAsync(StateHasChanged);
+
+        try
+        {
+            while (secondsLeft > 0)
+            {
+                await Task.Delay(1000, token);
+                secondsLeft--;
+                StateHasChanged();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (resendOnEnd)
+        {
+            await ResendCode();
+        }
+        else
+        {
+            block = true;
+            message = "Время ожидания истекло. Запросите {{resend}} подтверждения";
+            StateHasChanged();
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+
+    private async Task Check() {
+
+        check = false;
+
+        try {
+            scoped_Data.Code = code();
+
+            var request = await httpClient.PostAsJsonAsync($"api/RetCode/verify_code", scoped_Data);
+            var content = await request.Content.ReadAsStringAsync();
+
+            if (request.IsSuccessStatusCode) {
+                Navigation.NavigateTo("/endregistration");
+            }
+            else
+            {
+                message = content;
+                block = true;
+                Timer(60, true);
+            }
+        }
+        catch (Exception ex) {
+            Console.WriteLine($"Исключение: {ex.Message}");
+        }
+        finally
+        {
+            check = true;
+            block = false;
+        }
+    }
+
+    private async Task ResendCode()
+    {
+        try
+        {
+            var request = await httpClient.PostAsJsonAsync("api/RetCode/get_code", scoped_Data);
+            if (request.IsSuccessStatusCode)
+            {
+                number_1 = number_2 = number_3 = number_4 = number_5 = "";
+                Timer(90, false);
+            }
+        }
+        catch
+        {
+            message = "Not found error...";
+        }
+    }
+
+    // ----------------------------------
+
+    // автопереключение полей (чисто визуал)
+
+    private ElementReference input1, input2, input3, input4, input5;
+    private ElementReference[] elements => new[] {input1, input2, input3, input4, input5};
+    private async Task OnInput(int index) 
+    { 
+        if (index < elements.Length - 1) 
+        { 
+            await elements[index + 1].FocusAsync(); 
+        }
+        else if (index > 0)
+        {
+            await elements[index - 1].FocusAsync();
+        }
+        
+    }
+
+    // ---------------------------------------------------------------
+}           

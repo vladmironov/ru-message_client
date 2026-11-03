@@ -1,0 +1,52 @@
+@page "/authorizate"
+@using System.ComponentModel.DataAnnotations
+
+
+<PageTitle> ru-message | Авторизация </PageTitle>
+
+<div class="reg_page">
+
+    <p class="autho_text" align="center"> Авторизация </p>
+
+    <EditForm Model="@use_data" class='autho_panel'>
+        <DataAnnotationsValidator />
+
+        <div class="input-label">    
+            <input type="text" id="user_email" placeholder="Е-mail/Номер телефона" class="use_data" @bind="use_data.Email" />
+            <ValidationMessage For="@(() => use_data.Email)" />
+        </div>
+        <div class="input-label">
+            <input type="text" id="user_usname" placeholder="_username_" class="use_username" @bind="use_data.Username" />
+            <ValidationMessage For="@(() => use_data.Username)" />
+        </div>
+        <p class="or"> или </p>
+        <div class="input-label">
+            <input type="text" id="user_number" placeholder="Введите пароль" class="use_password" @bind="use_data.Password" />
+            <ValidationMessage For="@(() => use_data.Password)" />
+        </div>
+
+    </EditForm>
+
+    <div class="come_on_register"> 
+        <p class="or">
+            Еще нет аккаунта? <a href="/register"> [Регистрация] </a>
+        </p>
+    </div>
+
+    <div class="nav_panel_one">
+        <a href="/" class="back"> Назад </a>
+        @if ((!string.IsNullOrEmpty(use_data.Email) && !string.IsNullOrEmpty(use_data.Username)) ||
+            (!string.IsNullOrEmpty(use_data.Email) && !string.IsNullOrEmpty(use_data.Password))) {
+            <a href="/code" class="reg"> Продолжить </a>
+        }
+        else {
+            <button class="vait"> Продолжить </button>
+        }
+    </div>
+
+</div>
+
+@code {
+    Use_Data use_data = new Use_Data();
+}
+

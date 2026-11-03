@@ -1,0 +1,96 @@
+@page "/register"
+@using ru_message.Shared.Models
+@inject HttpClient httpClient
+@inject Scoped_Data scoped_Data
+@inject NavigationManager Navigation
+
+
+<PageTitle> ru-message | Регистрация </PageTitle>
+
+<div class="reg_page">
+    
+    <p class="autho_text" align="center"> Регистрация </p>
+
+    <EditForm Model="@scoped_Data" class="autho_panel">
+        <DataAnnotationsValidator />
+        
+        <div class="input-label">
+            <input type="text" id="user_email" placeholder="Е-mail/Номер телефона" class="use_data" @bind="scoped_Data.Login" @bind:event="oninput" />
+            <p class="message"> @message </p>
+        </div>
+        <div class="input-label">
+            <input type="password" id="user_number" placeholder="Введите пароль" class="use_password" @bind="scoped_Data.Password" @bind:event="oninput" />
+            <p class="message"> @message_2 </p>
+        </div>
+        <div class="input-label">
+            <input type="password" id="user_number" placeholder="Повторите пароль" class="use_password" @bind="scoped_Data.ConfPassword" @bind:event="oninput" />
+        </div> 
+           
+    </EditForm>    
+
+    <div class="nav_menu">
+        <label class="agree">
+            <input type="checkbox" @bind="scoped_Data.ConfConditions" @bind:event="oninput"/>
+            <p class="or"> 
+                Продолжая, вы принимаете <a href="#"> Политику конфиденциальности </a> и <a href="#"> Условия соглашения </a>
+            </p>
+        </label>
+
+        @if (state == false)
+        {
+            <button class="vait" disabled> Далее </button>
+        }
+        else if (((scoped_Data.ConfConditions == true && !string.IsNullOrEmpty(scoped_Data.Login)) && !string.IsNullOrEmpty(scoped_Data.Password) && !string.IsNullOrEmpty(scoped_Data.ConfPassword))) {
+            <button class="back" @onclick="ReturnData"> Далее </button>
+        }
+        else
+        {
+            <button class="vait" disabled> Далее </button>
+        }
+
+        <div class="come_on_register"> 
+            <p class="or">
+                Уже зарегистрированы? <a href="/authorizate"> [Вход] </a>
+            </p>
+        </div>
+    </div>
+
+</div>
+
+@code {
+    string? message = "";
+    string? message_2 = "";
+    bool state = true;
+
+    private async Task ReturnData() {
+
+        try {
+            state = false;
+
+            var request = await httpClient.PostAsJsonAsync("api/RetCode/get_code", scoped_Data);
+
+            var content = await request.Content.ReadAsStringAsync();
+
+            if (request.IsSuccessStatusCode) {
+                Navigation.NavigateTo("/code");
+                return;
+            }
+
+            if ((int)request.StatusCode == 422)
+            {
+                message_2 = content;
+            }
+            else 
+            {
+                message = content;
+            }
+        }
+        catch (Exception ex) {
+            Console.WriteLine($"Исключение: {ex.Message}");
+        }
+        finally
+        {
+            state = true;
+        }
+    }
+}

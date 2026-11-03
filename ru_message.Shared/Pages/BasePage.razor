@@ -1,0 +1,62 @@
+@page "/basepage"
+@inject NavigationManager Navigation
+
+<div class="base @(IsFading ? "fade-out" : "")">
+
+    <div class="loading">
+        <div class="circle" style="background-color: @color_1;">
+        </div>
+        <div class="circle" style="background-color: @color_2;">
+        </div>
+        <div class="circle" style="background-color: @color_3;">
+        </div>
+    </div>
+
+</div>
+
+@code {
+    private string color_1 = "#9c9c9c";
+    private string color_2 = "#d4d4d4";
+    private string color_3 = "#fff";
+    private int count = 0;
+    private bool IsFading = false;
+
+    private System.Timers.Timer? timer;
+
+    protected override void OnInitialized()
+    {
+        timer = new System.Timers.Timer(500); // интервал 2 секунды
+        timer.Elapsed += async (sender, e) => await OnTimerTick();
+        timer.AutoReset = true;
+        timer.Start();
+    }
+
+    private async Task OnTimerTick()
+    {
+        string old1 = color_1;
+        string old2 = color_2;
+        string old3 = color_3;
+
+        color_1 = old2;
+        color_2 = old3;
+        color_3 = old1;
+
+        count++;
+        await InvokeAsync(StateHasChanged);
+
+        if (count == 6) {
+            Dispose();
+            IsFading = true;
+            await InvokeAsync(StateHasChanged);
+            await Task.Delay(600);
+            Navigation.NavigateTo("/");
+        }
+    }
+
+    public void Dispose()
+    {
+        timer?.Stop();
+        timer?.Dispose();
+        timer = null;
+    }
+}

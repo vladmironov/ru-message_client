@@ -1,0 +1,108 @@
+.code_page {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background-image: url("images/banner-2.png");
+    align-items: center;
+    font-family: 'Helvetica';
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    min-height: 100vh;
+    width: 100%;
+    background-size: cover;
+    background-position: center top;
+}
+
+.autho_text {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    top: 35vh;
+    font-size: 3dvh;
+    font-weight: bold;
+    height: fit-content;
+}
+
+.enter_code {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0;
+    width: 40vh;
+    height: fit-content;
+    top: 37.5vh;
+}
+.num {
+    width: 5.5vh;
+    height: 50px;
+    border-radius: 10px;
+    border: 2px solid #2c0073;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    font-size: 20px;
+    text-align: center;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+    font-weight: 800;
+}
+
+.back {
+    top: 50vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30vh;
+    height: 50px;
+    border-radius: 25px;
+    background-color: #bb91ff;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    padding-left: 15px;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: bold;
+    color: black;
+}
+.vait {
+    top: 50vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 35vh;
+    height: 50px;
+    border: 2px solid #9654fe;
+    border-radius: 25px;
+    background-color: #FFF;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    padding-left: 15px;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: bold;
+    color: black;
+    opacity: 0.5;
+}
+.text {
+    position: relative;
+    top: 52vh;
+    font-weight: bold;
+    color: black;
+    opacity: 0.5;
+}
+
+@media screen and (max-width: 768px) {
+    .num {
+        width: 4vh;
+    }
+}
+
+@media (max-width: 1280px) {
+    .num {
+        width: 4vh;
+    }
+}
