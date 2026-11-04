@@ -30,6 +30,7 @@ public class RetCodeController : ControllerBase
     public async Task<IActionResult> return_code([FromBody] Scoped_Data scoped_Data)
     {
         var verify_2 = _iData.Valid_Password(scoped_Data);
+        Exception exception = new NpgsqlException();
 
         if (verify_2 == 0) return StatusCode(422, "Пароли не совпадают");
         else if (verify_2 == -1) return StatusCode(422, "Пароль должен содержать 8-16 символов");
@@ -40,7 +41,7 @@ public class RetCodeController : ControllerBase
 
         if (verify == 0) return BadRequest("Логин не может быть пустым");
         else if (verify == -1)  return BadRequest("Невалидный логин");
-        else if (verify == 500) return BadRequest("Ошибка подключения");
+        else if (verify == 500) return BadRequest($"Ошибка подключения");
 
         await _idbConnect.dbConnAsync(scoped_Data);
         

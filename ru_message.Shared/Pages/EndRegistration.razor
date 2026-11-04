@@ -17,6 +17,7 @@
             @if (!string.IsNullOrEmpty(ImageBase64))
             {
                 <img src="@ImageBase64" />
+                <button @onclick="null_photo" class="null_photo"> Сбросить фото </button>
             }
         </div>
     
@@ -24,6 +25,16 @@
             <input type="text" placeholder="Введите имя" class="use_name" @bind="scoped_Data.Name" autocomplete="off"/>
         </div> 
     </EditForm> 
+
+    @if (!string.IsNullOrEmpty(scoped_Data.Name))
+    {
+        <button class="back"> Зарегистрироваться </button>
+    }
+    else
+    {
+        <button class="vait"> Зарегистрироваться </button>
+    }
+
 
 </div>
 
@@ -39,6 +50,7 @@
     }
 
     private string? ImageBase64;
+    private bool check = false;
 
     private async Task OnFileSelected(InputFileChangeEventArgs e)
     {
@@ -46,15 +58,20 @@
         if (file != null && file.ContentType.StartsWith("image/"))
         {
             const long maxFileSize = 1024 * 1024 * 5;
-            
+
             using var stream = file.OpenReadStream(maxFileSize);
             using var ms = new MemoryStream();
             await stream.CopyToAsync(ms);
-            
+
             var bytes = ms.ToArray();
             var base64 = Convert.ToBase64String(bytes);
-            
+
             ImageBase64 = $"data:{file.ContentType};base64,{base64}";
         }
+    }
+
+    private void null_photo()
+    {
+        ImageBase64 = null;
     }
 }
