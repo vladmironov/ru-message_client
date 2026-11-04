@@ -22,6 +22,7 @@ html, body {
 }
 
 .user_photo {
+    position: relative;
     width: 350px;
     height: 350px;
     display: flex;
@@ -36,24 +37,26 @@ html, body {
     background-size: cover;
     background-position: center top;
     cursor: pointer;
+    overflow: hidden;
 }
-::deep .inputfile {
+::deep .photo {
     opacity: 0;
     position: absolute;
     width: 100%;
     height: 100%;
     cursor: pointer;
-    z-index: 10;
 }
 .user_photo img {
     position: absolute;
     top: 0;
     left: 0;
+    margin: 0;
+    padding: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
     border-radius: 50%;
-    z-index: 10; 
+    object-fit: cover;
+    object-position: center top;
 }
 
 ::deep .autho_panel {

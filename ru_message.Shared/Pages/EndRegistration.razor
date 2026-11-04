@@ -1,12 +1,7 @@
 @page "/endregistration"
 @using ru_message.Shared.Models
-
-@using System.Net.Http.Headers
-@inject IJSRuntime JS
-@inject IImagePreviewService ImagePreview
 @inject HttpClient Http
 @inject Scoped_Data scoped_Data
-@implements IAsyncDisposable
 
 
 <PageTitle> ru-message | Выберите фото и введите имя </PageTitle>
@@ -15,14 +10,19 @@
     
     <EditForm Model="@scoped_Data" class="autho_panel">
         <DataAnnotationsValidator />
-        <InputFile @ref="fileInputRef" accept="image/*" @OnChange="OnFileSelected" style="border: 2px solid red; padding: 20px;" />
+
+        <div class="user_photo">
+            <InputFile OnChange="OnFileSelected" accept="image/*" class="photo" />
+
+            @if (!string.IsNullOrEmpty(ImageBase64))
+            {
+                <img src="@ImageBase64" />
+            }
+        </div>
     
-    <!-- Картинка с явными размерами и рамкой -->
-    <img @ref="previewImgRef" alt="" style="width: 200px; height: 200px; border: 2px dashed blue; display: block; margin-top: 10px;" />
-    
-    <div class="input-label" style="margin-top: 20px;">
-        <input type="text" placeholder="Введите имя" class="use_name" @bind="scoped_Data.Name" autocomplete="off"/>
-    </div> 
+        <div class="input-label" style="margin-top: 20px;">
+            <input type="text" placeholder="Введите имя" class="use_name" @bind="scoped_Data.Name" autocomplete="off"/>
+        </div> 
     </EditForm> 
 
 </div>
@@ -38,61 +38,23 @@
         */
     }
 
-    private InputFile? fileInputRef;
-    private ElementReference previewImgRef;
+    private string? ImageBase64;
 
     private async Task OnFileSelected(InputFileChangeEventArgs e)
     {
-        // Этот лог пойдет в черное окно терминала (Visual Studio / dotnet run)
-        Console.WriteLine("--> C#: Событие выбора файла сработало!");
-
-        if (e.FileCount == 0) 
-        {
-            Console.WriteLine("--> C#: Файл не выбран (FileCount = 0)");
-            return;
-        }
-
-        // Этот лог пойдет в браузер (F12 -> Console)
-        await JS.InvokeVoidAsync("console.log", "C#: Событие выбора файла сработало в браузере!");
-
         var file = e.File;
-
-        try
+        if (file != null && file.ContentType.StartsWith("image/"))
         {
-            Console.WriteLine($"--> C#: Читаем файл {file.Name}, размер {file.Size} байт");
-            await JS.InvokeVoidAsync("console.log", $"C#: Читаем файл {file.Name}, размер {file.Size} байт");
+            const long maxFileSize = 1024 * 1024 * 5;
             
-            using var stream = file.OpenReadStream(maxAllowedSize: 20 * 1024 * 1024);
+            using var stream = file.OpenReadStream(maxFileSize);
             using var ms = new MemoryStream();
             await stream.CopyToAsync(ms);
             
-            Console.WriteLine($"--> C#: Файл прочитан, байт: {ms.Length}");
-            await JS.InvokeVoidAsync("console.log", $"C#: Файл прочитан, байт: {ms.Length}");
-
-            // Передаем в JS
-            await JS.InvokeVoidAsync(
-                "imagePreview.showBytes",
-                previewImgRef,
-                ms.ToArray(),
-                file.ContentType);
-                
-            await JS.InvokeVoidAsync("console.log", "C#: Данные отправлены в JS");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"--> C# ОШИБКА: {ex.Message}");
-            await JS.InvokeVoidAsync("console.error", "C# ОШИБКА: " + ex.Message);
-        }
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        try 
-        {
-            await JS.InvokeVoidAsync("imagePreview.clear", previewImgRef); 
-        } 
-        catch {
-
+            var bytes = ms.ToArray();
+            var base64 = Convert.ToBase64String(bytes);
+            
+            ImageBase64 = $"data:{file.ContentType};base64,{base64}";
         }
     }
 }

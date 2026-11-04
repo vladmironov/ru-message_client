@@ -1,6 +1,5 @@
 using ru_message.Web.Components;
 using ru_message.Shared.Models;
-using ru_message.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,7 +9,6 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddControllers();
 builder.Services.AddScoped<Scoped_Data>();
-builder.Services.AddScoped<IImagePreviewService, ImagePreviewService>();
 
 builder.Services.AddScoped(sp => 
     new HttpClient { BaseAddress = new Uri("http://localhost:5147") }
