@@ -77,13 +77,6 @@ public class Register_Account
         return user_Data.Password;
     }
 
-    // Подтверждение пароля (результат -> bool) 
-
-    public bool Confirm_Password(Use_Data user_Data)
-    {
-        return user_Data.Password == user_Data.Confirm_Password;
-    }
-
     // Присвоение _username_ (результат -> string)
 
     public string Register_Username(Use_Data user_Data)

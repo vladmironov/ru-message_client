@@ -19,13 +19,13 @@ public class GetCode : IGetCode
 {
     private readonly IConfiguration _configuration;
     private readonly ICode _code;
-    private readonly ILogger<GetCode> _logger;
+    // private readonly ILogger<GetCode> _logger;
 
     public GetCode(IConfiguration configuration, ICode code, ILogger<GetCode> logger)
     {
         _configuration = configuration;
         _code = code;
-        _logger = logger;
+        // _logger = logger;
     }
     
     public async Task<int> get_code(Scoped_Data scoped_Data)
@@ -78,7 +78,7 @@ public class GetCode : IGetCode
                     await client.DisconnectAsync(true);
                 }
             }
-            catch /*(  Exception ex  )*/
+            catch  // (  Exception ex  )
             {
                 // _logger.LogError(ex, "SMTP error: server={Server}, port={Port}", serv, smtp);
                 return 500;

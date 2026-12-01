@@ -1,12 +1,24 @@
 @page "/endregistration"
 @using ru_message.Shared.Models
+@using Cropper.Blazor.Components
+@using Cropper.Blazor.Models
 @inject HttpClient Http
 @inject Scoped_Data scoped_Data
+@inject NavigationManager Navigation
 
 
 <PageTitle> ru-message | Выберите фото и введите имя </PageTitle>
 
 <div class="reg_page">
+
+    @if (!string.IsNullOrEmpty(ImageBase64))
+    {
+        <!-- 
+        <div class="cropper-wrapper">
+            <CropperComponent src="@ImageBase64" @ref="cropper" Options="cropperOptions" OnCrop="OnCropHandler" />
+        </div>
+        -->
+    }
     
     <EditForm Model="@scoped_Data" class="autho_panel">
         <DataAnnotationsValidator />
@@ -17,18 +29,20 @@
             @if (!string.IsNullOrEmpty(ImageBase64))
             {
                 <img src="@ImageBase64" />
-                <button @onclick="null_photo" class="null_photo"> Сбросить фото </button>
+                <div class="null_photo">
+                    <button @onclick="null_photo"> Сбросить фото </button>
+                </div>
             }
         </div>
     
         <div class="input-label" style="margin-top: 20px;">
-            <input type="text" placeholder="Введите имя" class="use_name" @bind="scoped_Data.Name" autocomplete="off"/>
+            <input type="text" placeholder="Введите имя" class="use_name" @bind="name" autocomplete="off"/>
         </div> 
     </EditForm> 
 
-    @if (!string.IsNullOrEmpty(scoped_Data.Name))
+    @if (!string.IsNullOrEmpty(name))
     {
-        <button class="back"> Зарегистрироваться </button>
+        <button class="back" @onclick="register"> Зарегистрироваться </button>
     }
     else
     {
@@ -41,16 +55,26 @@
 @code {
     protected override async Task OnInitializedAsync()
     {
-        /* if (string.IsNullOrEmpty(scoped_Data.Login) || string.IsNullOrEmpty(scoped_Data.Password))
+        if (string.IsNullOrEmpty(scoped_Data.Login) || string.IsNullOrEmpty(scoped_Data.Password))
         {
             Navigation.NavigateTo("/register");
             return;
-            }
-        */
+        }
     }
 
     private string? ImageBase64;
+    private IBrowserFile browserFile;
+    private string? ImageBaseCrop64;
     private bool check = false;
+    private CropperComponent? cropper;
+    private string? name { get; set; }
+
+    private Options cropperOptions = new()
+    {
+        AspectRatio = 1m,
+        ViewMode = ViewMode.Vm3,
+        AutoCropArea = 1,
+    };
 
     private async Task OnFileSelected(InputFileChangeEventArgs e)
     {
@@ -58,6 +82,7 @@
         if (file != null && file.ContentType.StartsWith("image/"))
         {
             const long maxFileSize = 1024 * 1024 * 5;
+            browserFile = file;
 
             using var stream = file.OpenReadStream(maxFileSize);
             using var ms = new MemoryStream();
@@ -70,8 +95,45 @@
         }
     }
 
+
     private void null_photo()
     {
-        ImageBase64 = null;
+        ImageBase64 = "";
+    }
+
+    /*
+    private async Task OnCropHandler(string base64CroppedImage)
+    {
+        ImageBaseCrop64 = base64CroppedImage;
+        StateHasChanged(); // Обновляем UI, чтобы показать обрезанное изображение
+        }
+    */
+
+    private async Task register()
+    {
+        using var content = new MultipartFormDataContent();
+
+        content.Add(new StringContent(scoped_Data.Login ?? ""), "Login");
+        content.Add(new StringContent(name ?? ""), "Name");
+
+        // 3. Добавляем файл (если он выбран)
+        if (browserFile != null)
+        {
+            var fileContent = new StreamContent(browserFile.OpenReadStream(maxAllowedSize: 1024 * 1024 * 5));
+            fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(browserFile.ContentType);
+            content.Add(fileContent, "Photo", browserFile.Name);
+        }
+
+        var response = await Http.PostAsync("api/Register/finish_registration", content);
+
+        if (response.IsSuccessStatusCode)
+        {
+            Navigation.NavigateTo("/end_reg"); 
+        }
+        else
+        {
+            var error = await response.Content.ReadAsStringAsync();
+            Console.WriteLine($"Ошибка: {error}");
+        }
     }
 }

@@ -6,6 +6,7 @@ using Microsoft.Maui.Hosting;
 using Microsoft.Maui;
 using ru_message.Shared;
 using ru_message.Shared.Models;
+using Cropper.Blazor.Extensions;
 
 
 namespace ru_message;
@@ -25,6 +26,7 @@ public static class MauiProgram
 
             builder.Services.AddMauiBlazorWebView();
             builder.Services.AddScoped<Scoped_Data>();
+            builder.Services.AddCropper();
 
 #if DEBUG
         builder.Services.AddBlazorWebViewDeveloperTools();

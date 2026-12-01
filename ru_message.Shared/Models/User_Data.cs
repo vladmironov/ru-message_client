@@ -1,7 +1,7 @@
 // Структура для получения данных пользователя { get; set; }
 using System.ComponentModel.DataAnnotations;
 
-public class Use_Data
+public class User_Data
 {
     public string Name { get; set; }
     public string PhoneNumber { get; set; }

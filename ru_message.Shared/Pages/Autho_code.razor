@@ -131,7 +131,7 @@
         try {
             scoped_Data.Code = code();
 
-            var request = await httpClient.PostAsJsonAsync($"api/RetCode/verify_code", scoped_Data);
+            var request = await httpClient.PostAsJsonAsync($"api/Register/verify_code", scoped_Data);
             var content = await request.Content.ReadAsStringAsync();
 
             if (request.IsSuccessStatusCode) {
@@ -158,7 +158,7 @@
     {
         try
         {
-            var request = await httpClient.PostAsJsonAsync("api/RetCode/get_code", scoped_Data);
+            var request = await httpClient.PostAsJsonAsync("api/Register/get_code", scoped_Data);
             if (request.IsSuccessStatusCode)
             {
                 number_1 = number_2 = number_3 = number_4 = number_5 = "";

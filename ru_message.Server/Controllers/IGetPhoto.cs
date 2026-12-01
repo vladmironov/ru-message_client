@@ -21,6 +21,7 @@ public class GetPhoto : IGetPhoto
     
     public async Task<string> get_photo(IFormFile file, Scoped_Data scoped_Data)
     {
+        /*
         string url = "";
         string? photo_id = "";
         string type = "";
@@ -51,5 +52,8 @@ public class GetPhoto : IGetPhoto
         scoped_Data.PhotoURL = url;
         await _idbConnect.dbConnAsync(scoped_Data);
         return scoped_Data.PhotoURL;
+        */
+
+        return null;
     }
 }

@@ -6,6 +6,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <Target Name="RemoveCachedDuplicates" AfterTargets="ResolveProjectStaticWebAssets">
+    <ItemGroup>
+      <_UniqueAssets Include="@(StaticWebAsset->Distinct())" />
+      <StaticWebAsset Remove="@(_UniqueAssets)" />
+      <StaticWebAsset Include="@(_UniqueAssets)" />
+    </ItemGroup>
+  </Target>
+
   <ItemGroup>
     <ProjectReference Include="..\ru_message.Shared\ru_message.Shared.csproj" />
   </ItemGroup>

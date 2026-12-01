@@ -4,3 +4,5 @@ obj/
 *.user
 *.suo
 .env
+wwwroot/uploads/avatars/*
+!wwwroot/uploads/avatars/.gitkeep

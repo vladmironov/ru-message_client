@@ -23,14 +23,14 @@
             <p class="message"> @message_2 </p>
         </div>
         <div class="input-label">
-            <input type="password" id="user_number" placeholder="Повторите пароль" class="use_password" @bind="scoped_Data.ConfPassword" @bind:event="oninput" />
+            <input type="password" id="user_number" placeholder="Повторите пароль" class="use_password" @bind="conf_password" @bind:event="oninput" />
         </div> 
            
     </EditForm>    
 
     <div class="nav_menu">
         <label class="agree">
-            <input type="checkbox" @bind="scoped_Data.ConfConditions" @bind:event="oninput"/>
+            <input type="checkbox" @bind="conf_conditions" @bind:event="oninput"/>
             <p class="or"> 
                 Продолжая, вы принимаете <a href="#"> Политику конфиденциальности </a> и <a href="#"> Условия соглашения </a>
             </p>
@@ -40,7 +40,7 @@
         {
             <button class="vait" disabled> Далее </button>
         }
-        else if (((scoped_Data.ConfConditions == true && !string.IsNullOrEmpty(scoped_Data.Login)) && !string.IsNullOrEmpty(scoped_Data.Password) && !string.IsNullOrEmpty(scoped_Data.ConfPassword))) {
+        else if (((conf_conditions == true && !string.IsNullOrEmpty(scoped_Data.Login)) && !string.IsNullOrEmpty(scoped_Data.Password) && !string.IsNullOrEmpty(conf_password))) {
             <button class="back" @onclick="ReturnData"> Далее </button>
         }
         else
@@ -58,8 +58,13 @@
 </div>
 
 @code {
+    string? conf_password = "";
     string? message = "";
     string? message_2 = "";
+    bool conf_conditions = false;
+
+
+    // --------------------------------------- //
     bool state = true;
 
     private async Task ReturnData() {
@@ -67,7 +72,13 @@
         try {
             state = false;
 
-            var request = await httpClient.PostAsJsonAsync("api/RetCode/get_code", scoped_Data);
+            var conf = new
+            {
+                scoped_Data = scoped_Data,
+                rpasswd = conf_password
+            };
+
+            var request = await httpClient.PostAsJsonAsync("api/Register/get_code", conf);
 
             var content = await request.Content.ReadAsStringAsync();
 

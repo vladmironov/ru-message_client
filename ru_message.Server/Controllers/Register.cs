@@ -10,26 +10,29 @@ using ru_message.Shared.Models;
 namespace ru_message.Server.Controllers;
 
 [ApiController]
-[Route("api/RetCode")]
-public class RetCodeController : ControllerBase
+[Route("api/Register")]
+public class Register : ControllerBase
 {
     private readonly IdbConnect _idbConnect;
     private readonly IGetCode _getCode;
     private readonly IData _iData;
     private readonly ICode _iCode;
+    private readonly IRegData _regData;
 
-    public RetCodeController(IdbConnect idbConnect, IGetCode getCode, IData iData, ICode iCode)
+    public Register(IdbConnect idbConnect, IGetCode getCode, IData iData, ICode iCode, IRegData regData)
     {
         _idbConnect = idbConnect;
         _getCode = getCode;
         _iData = iData;
         _iCode = iCode;
+        _regData = regData;
     }
 
     [HttpPost("get_code")]
-    public async Task<IActionResult> return_code([FromBody] Scoped_Data scoped_Data)
+    public async Task<IActionResult> return_code([FromBody] ConfPasswd confPasswd)
     {
-        var verify_2 = _iData.Valid_Password(scoped_Data);
+        var scoped_Data = confPasswd.scoped_Data;
+        var verify_2 = _iData.Valid_Password(scoped_Data, confPasswd.rpasswd);
         Exception exception = new NpgsqlException();
 
         if (verify_2 == 0) return StatusCode(422, "Пароли не совпадают");
@@ -51,11 +54,10 @@ public class RetCodeController : ControllerBase
     [HttpPost("verify_code")]
     public async Task<IActionResult> verify_code([FromBody] Scoped_Data scoped_Data)
     {
-        var verify = await _idbConnect.verify_code(scoped_Data.Code);
+        var verify = await _idbConnect.verify_code(scoped_Data);
 
         if (verify == 1)
         {
-            await _idbConnect.dbConnAsync(scoped_Data);
             return Ok();
         }
         else if (verify == 0)
@@ -69,5 +71,38 @@ public class RetCodeController : ControllerBase
             return BadRequest("Время ожидания истекло. Запросите {{resend}} подтверждения");
         }
         return StatusCode(500, "Server Error");
+    }
+
+    [HttpPost("finish_registration")]
+    public async Task<IActionResult> finish_registration([FromForm] RegRequest request)
+    {
+        if (string.IsNullOrEmpty(request.Login))
+        {
+            return BadRequest("Логин не передан");
+        }
+
+        var passwd = await _idbConnect.get_password(request.Login);
+
+        if (string.IsNullOrEmpty(passwd))
+        {
+            return BadRequest("Сессия истекла. Пройдите регистрацию заново");
+        }
+
+        var newUser = new Use_Data
+        {
+            Name = request.Name ?? "", // +
+            Email = request.Login, // +
+            PhoneNumber = request.Login, // +
+            Username = _regData.reg_username(),
+            User_Id = _regData.regUserid(),
+            Password = passwd,
+            Create_Account = DateTimeOffset.UtcNow,
+            Confirm_Conditions = true,
+            User_Photo = await _regData.urlphoto(request)
+        };
+
+        await _idbConnect.dbRegConnAsync(newUser);
+
+        return Ok();
     }
 }
