@@ -81,11 +81,15 @@ public class Register : ControllerBase
             return BadRequest("Логин не передан");
         }
 
-        var passwd = await _idbConnect.get_password(request.Login);
+        var data = await _idbConnect.get_data(request.Login);
 
-        if (string.IsNullOrEmpty(passwd))
+        if (string.IsNullOrEmpty(data.Password))
         {
             return BadRequest("Сессия истекла. Пройдите регистрацию заново");
+        }
+        if (!data.Verify)
+        {
+            return BadRequest("Подтвердите вход");
         }
 
         var newUser = new Use_Data
@@ -95,7 +99,7 @@ public class Register : ControllerBase
             PhoneNumber = request.Login, // +
             Username = _regData.reg_username(),
             User_Id = _regData.regUserid(),
-            Password = passwd,
+            Password = data.Password,
             Create_Account = DateTimeOffset.UtcNow,
             Confirm_Conditions = true,
             User_Photo = await _regData.urlphoto(request)

@@ -1,5 +1,8 @@
 @page "/authorizate"
 @using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Components.WebAssembly.Http
+@inject HttpClient httpClient
+@inject NavigationManager Navigation
 
 
 <PageTitle> ru-message | Авторизация </PageTitle>
@@ -8,21 +11,14 @@
 
     <p class="autho_text" align="center"> Авторизация </p>
 
-    <EditForm Model="@use_data" class='autho_panel'>
+    <EditForm Model="@data" class='autho_panel'>
         <DataAnnotationsValidator />
 
         <div class="input-label">    
-            <input type="text" id="user_email" placeholder="Е-mail/Номер телефона" class="use_data" @bind="use_data.Email" />
-            <ValidationMessage For="@(() => use_data.Email)" />
+            <input type="text" id="user_email" placeholder="Е-mail/Номер телефона" class="use_data" @bind="data.Login" />
         </div>
         <div class="input-label">
-            <input type="text" id="user_usname" placeholder="_username_" class="use_username" @bind="use_data.Username" />
-            <ValidationMessage For="@(() => use_data.Username)" />
-        </div>
-        <p class="or"> или </p>
-        <div class="input-label">
-            <input type="text" id="user_number" placeholder="Введите пароль" class="use_password" @bind="use_data.Password" />
-            <ValidationMessage For="@(() => use_data.Password)" />
+            <input type="password" id="user_number" placeholder="Введите пароль" class="use_password" @bind="data.Password" />
         </div>
 
     </EditForm>
@@ -35,18 +31,38 @@
 
     <div class="nav_panel_one">
         <a href="/" class="back"> Назад </a>
-        @if ((!string.IsNullOrEmpty(use_data.Email) && !string.IsNullOrEmpty(use_data.Username)) ||
-            (!string.IsNullOrEmpty(use_data.Email) && !string.IsNullOrEmpty(use_data.Password))) {
-            <a href="/code" class="reg"> Продолжить </a>
+        @if ((!string.IsNullOrEmpty(data.Login) && !string.IsNullOrEmpty(data.Password))) {
+            <button class="reg" @onclick="authorizate"> Продолжить </button>
         }
         else {
-            <button class="vait"> Продолжить </button>
+            <button class="vait" disabled> Продолжить </button>
         }
     </div>
 
 </div>
 
 @code {
-    User_Data use_data = new User_Data();
+    AuthRequest data = new AuthRequest();
+
+    private async Task authorizate()
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, "api/Authorizate/login")
+        {
+            Content = JsonContent.Create(data)
+        };
+        request.SetBrowserRequestCredentials(BrowserRequestCredentials.Include);
+
+        var response = await httpClient.SendAsync(request);
+
+        if (response.IsSuccessStatusCode)
+        {
+            Navigation.NavigateTo("/end_reg"); 
+        }
+        else
+        {
+            var error = await request.Content.ReadAsStringAsync();
+            Console.WriteLine($"Ошибка: {error}");
+        }
+    }
 }
 

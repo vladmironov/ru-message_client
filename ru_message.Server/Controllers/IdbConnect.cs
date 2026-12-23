@@ -10,7 +10,7 @@ public interface IdbConnect
 {
     Task dbConnAsync(Scoped_Data scoped_Data);
     Task dbRegConnAsync(Use_Data use_Data);
-    Task<string?> get_password(string login);
+    Task<(string? Password, bool Verify)> get_data(string login);
     Task<int> verify_code(Scoped_Data scoped_Data);
     Task<Use_Data?> GetUserByLogin(string login);
 }
@@ -83,23 +83,31 @@ public class dbConnect : IdbConnect
         }
     }
 
-    public async Task<string?> get_password(string login)
+    public async Task<(string? Password, bool Verify)> get_data(string login)
     {
-        string sql = "SELECT userpassword FROM admin_service.scoped_data WHERE userlogin = @login";
+        string sql = "SELECT userpassword, userverify FROM admin_service.scoped_data WHERE userlogin = @login";
     
         await using var connection = new NpgsqlConnection(_conn);
         await using var command = new NpgsqlCommand(sql, connection);
         command.Parameters.AddWithValue("@login", login);
 
         await connection.OpenAsync();
-        var pas = await command.ExecuteScalarAsync();
-        
-        return pas?.ToString();
+        await using (var pas = await command.ExecuteReaderAsync())
+        {
+            if (await pas.ReadAsync())
+            {
+                var password = pas["userpassword"]?.ToString();
+                var verify = pas["userverify"] != DBNull.Value && Convert.ToBoolean(pas["userverify"]);
+                return (password, verify);
+            }
+        };
+
+        return (null, false);
     }
 
     public async Task<Use_Data?> GetUserByLogin(string login)
     {
-        string sql = "SELECT user_id, username, password FROM admin_service.use_data WHERE email = @login OR phonenumber = @login";
+        string sql = "SELECT user_id, password FROM admin_service.use_data WHERE email = @login OR phonenumber = @login";
         await using var connection = new NpgsqlConnection(_conn);
         await using var command = new NpgsqlCommand(sql, connection);
 
@@ -112,9 +120,7 @@ public class dbConnect : IdbConnect
         {
             return new Use_Data
             {
-                Email = pas["email"] == DBNull.Value ? null : pas["email"].ToString(),
-                PhoneNumber = pas["phonenumber"] == DBNull.Value ? null : pas["phonenumber"].ToString(),
-                Username = pas["username"].ToString() ?? "",
+                User_Id = pas["user_id"] == DBNull.Value ? null : Convert.ToString(pas["user_id"]),
                 Password = pas["password"].ToString() ?? ""
             };
         }
@@ -130,22 +136,35 @@ public class dbConnect : IdbConnect
         command.Parameters.AddWithValue("@userlogin", scoped_Data.Login ?? "");
 
         await connection.OpenAsync();
+        bool vr = false;
         
-        await using var reader = await command.ExecuteReaderAsync();
         
-        if (await reader.ReadAsync())
-        {
-            string h_code = reader["usercode"].ToString() ?? "";
-            bool valid = BCrypt.Net.BCrypt.Verify(scoped_Data.Code, h_code);
+        await using (var reader = await command.ExecuteReaderAsync()) {
+            if (await reader.ReadAsync())
+            {
+                string h_code = reader["usercode"].ToString() ?? "";
+                bool valid = BCrypt.Net.BCrypt.Verify(scoped_Data.Code, h_code);
 
-            if ((DateTime.UtcNow - (DateTime)reader["timecode"] < TimeSpan.FromSeconds(90)) && valid)
-            {
-                return 1;
+                if ((DateTime.UtcNow - (DateTime)reader["timecode"] < TimeSpan.FromSeconds(90)) && valid)
+                {
+                    vr = true;
+                    scoped_Data.Verify = true;
+                }
+                else if (DateTime.UtcNow - (DateTime)reader["timecode"] >= TimeSpan.FromSeconds(90))
+                {
+                    return -1;
+                }
             }
-            else if (DateTime.UtcNow - (DateTime)reader["timecode"] >= TimeSpan.FromSeconds(90))
-            {
-                return -1;
-            }
+        }
+
+        if (vr)
+        {
+            string upd = "UPDATE admin_service.scoped_data SET userverify = true WHERE userlogin = @userlogin";
+            await using var updCmd = new NpgsqlCommand(upd, connection);
+            updCmd.Parameters.AddWithValue("@userlogin", scoped_Data.Login ?? "");
+            await updCmd.ExecuteNonQueryAsync();
+
+            return 1;
         }
         
         return 0;
