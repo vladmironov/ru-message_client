@@ -20,12 +20,14 @@ public class GetCode : IGetCode
     private readonly IConfiguration _configuration;
     private readonly ICode _code;
     // private readonly ILogger<GetCode> _logger;
+    private readonly IdbConnect _connect;
 
-    public GetCode(IConfiguration configuration, ICode code, ILogger<GetCode> logger)
+    public GetCode(IConfiguration configuration, ICode code, ILogger<GetCode> logger, IdbConnect connect)
     {
         _configuration = configuration;
         _code = code;
         // _logger = logger;
+        _connect = connect;
     }
     
     public async Task<int> get_code(Scoped_Data scoped_Data)
@@ -59,6 +61,10 @@ public class GetCode : IGetCode
         }
 
         if (Register_Email() == 1) {
+            if (await _connect.LoginExists(scoped_Data.Login))
+            {
+                return -2;
+            }
             message.To.Add(new MailboxAddress("", scoped_Data.Login));
             message.Subject = "Подтвердите вход в ru-message";
 
@@ -92,6 +98,7 @@ public class GetCode : IGetCode
         {
             return 0;
         }
+        
         return 1;
     }
 }

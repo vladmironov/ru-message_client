@@ -13,6 +13,8 @@ public interface IdbConnect
     Task<(string? Password, bool Verify)> get_data(string login);
     Task<int> verify_code(Scoped_Data scoped_Data);
     Task<Use_Data?> GetUserByLogin(string login);
+    Task<bool> LoginExists(string login);
+    Task<bool> UpdateResendCode(Scoped_Data scoped_Data);
 }
 
 public class dbConnect : IdbConnect
@@ -40,13 +42,13 @@ public class dbConnect : IdbConnect
                             userpassword = EXCLUDED.userpassword,
                             timecode = EXCLUDED.timecode
                         ";
-               
+
         using (NpgsqlConnection connect = new NpgsqlConnection(_conn))
         using (NpgsqlCommand comm = new NpgsqlCommand(cmd, connect))
         { 
             comm.Parameters.AddWithValue("@usercode", code);
             comm.Parameters.AddWithValue("@userlogin", scoped_Data.Login ?? "");
-            comm.Parameters.AddWithValue("@userverify", scoped_Data.Verify);
+            comm.Parameters.AddWithValue("@userverify", false);
             comm.Parameters.AddWithValue("@userpassword", hash);
             comm.Parameters.AddWithValue("@timecode", time);
 
@@ -127,6 +129,43 @@ public class dbConnect : IdbConnect
         return null;
     }
 
+    public async Task<bool> LoginExists(string login)
+    {
+        string sql = @"SELECT 1 FROM admin_service.use_data 
+                   WHERE lower(email) = lower(@login) OR phonenumber = @login 
+                   LIMIT 1";
+
+        await using var connection = new NpgsqlConnection(_conn);
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue("@login", login);
+
+        await connection.OpenAsync();
+        var result = await command.ExecuteScalarAsync();
+        return result != null;
+    }
+
+    public async Task<bool> UpdateResendCode(Scoped_Data scoped_Data)
+    {
+        var code = BCrypt.Net.BCrypt.HashPassword(scoped_Data.Code);
+        var time = _data.dateTime(scoped_Data);
+
+        string cmd = @"UPDATE admin_service.scoped_data 
+                    SET usercode = @usercode,
+                        userverify = false,
+                        timecode = @timecode
+                    WHERE userlogin = @userlogin";
+
+        await using var connect = new NpgsqlConnection(_conn);
+        await using var comm = new NpgsqlCommand(cmd, connect);
+
+        comm.Parameters.AddWithValue("@usercode", code);
+        comm.Parameters.AddWithValue("@timecode", time);
+        comm.Parameters.AddWithValue("@userlogin", scoped_Data.Login ?? "");
+
+        await connect.OpenAsync();
+        return await comm.ExecuteNonQueryAsync() > 0;
+    }
+
     public async Task<int> verify_code(Scoped_Data scoped_Data)
     {
         string sql = "SELECT usercode, timecode FROM admin_service.scoped_data WHERE userlogin = @userlogin";
@@ -138,8 +177,8 @@ public class dbConnect : IdbConnect
         await connection.OpenAsync();
         bool vr = false;
         
-        
-        await using (var reader = await command.ExecuteReaderAsync()) {
+        await using (var reader = await command.ExecuteReaderAsync()) 
+        {
             if (await reader.ReadAsync())
             {
                 string h_code = reader["usercode"].ToString() ?? "";
@@ -166,7 +205,7 @@ public class dbConnect : IdbConnect
 
             return 1;
         }
-        
+
         return 0;
     }
 }

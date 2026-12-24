@@ -9,6 +9,13 @@ public interface IRegData
 
 public class RegData : IRegData
 {
+    private readonly IWebHostEnvironment _env;
+
+    public RegData(IWebHostEnvironment env)
+    {
+        _env = env;
+    }
+
     public string reg_username()
     {
         string username;
@@ -16,7 +23,7 @@ public class RegData : IRegData
         char[] letters =
         {
             'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h',
-            'i', 'g', 'k', 'l', 'm', 'n', 'o', 'p',
+            'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p',
             'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 
             'y', 'z'
         };
@@ -96,25 +103,25 @@ public class RegData : IRegData
     {
         string? photoUrl = null;
             
-        var uploadFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "avatars");
+        var uploadFolder = Path.Combine(_env.WebRootPath, "uploads", "avatars");
             
         if (!Directory.Exists(uploadFolder))
         {
             Directory.CreateDirectory(uploadFolder);
+        }
 
-            if (request.Photo?.ContentType == "image/png" || request.Photo?.ContentType == "image/jpg" ||
-                request.Photo?.ContentType == "image/webp") {
+        if (request.Photo?.ContentType == "image/png" || request.Photo?.ContentType == "image/jpeg" ||
+            request.Photo?.ContentType == "image/webp") {
 
-                var fileName = Guid.NewGuid().ToString() + Path.GetExtension(request.Photo.FileName);
-                var filePath = Path.Combine(uploadFolder, fileName);
+            var fileName = Guid.NewGuid().ToString() + Path.GetExtension(request.Photo.FileName);
+            var filePath = Path.Combine(uploadFolder, fileName);
 
-                using (var stream = new FileStream(filePath, FileMode.Create))
-                {
-                    await request.Photo.CopyToAsync(stream);
-                }
-
-                photoUrl = $"/uploads/avatars/{fileName}"; 
+            await using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await request.Photo.CopyToAsync(stream);
             }
+
+            photoUrl = $"/uploads/avatars/{fileName}"; 
         }
 
         return photoUrl;

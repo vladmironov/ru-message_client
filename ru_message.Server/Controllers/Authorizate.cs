@@ -37,7 +37,7 @@ public class AuthorizateController : ControllerBase
         var claims = new List<Claim>
         {
             new Claim(ClaimTypes.NameIdentifier, user.User_Id?.ToString() ?? ""),
-            new Claim(ClaimTypes.Name, user.Username?.ToString() ?? user.Email ?? "")
+            new Claim(ClaimTypes.Name, request.Login)
         };
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));

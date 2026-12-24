@@ -6,6 +6,8 @@
 
 -- Это тестовые варианты
 
+CREATE SCHEMA IF NOT EXISTS admin_service;
+
 CREATE TABLE admin_service.scoped_data (
 	userlogin varchar NOT NULL,
 	usercode varchar NOT NULL,
@@ -26,3 +28,11 @@ CREATE TABLE admin_service.use_data (
 	user_photo varchar NULL,
 	create_account timestamptz NOT NULL
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS use_data_email_uq
+    ON admin_service.use_data (lower(email))
+    WHERE email IS NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS use_data_phone_uq
+    ON admin_service.use_data (phonenumber)
+    WHERE phonenumber IS NOT NULL;

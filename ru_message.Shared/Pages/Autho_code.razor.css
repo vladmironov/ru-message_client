@@ -93,6 +93,17 @@
     font-weight: bold;
     color: black;
     opacity: 0.5;
+    display: block;
+    white-space: nowrap;
+}
+.resend-link {
+    color: #5b2be0;
+    text-decoration: underline;
+    cursor: pointer;
+    font-weight: 600;
+}
+.resend-link:hover {
+    color: #3f1bb0;
 }
 
 @media screen and (max-width: 768px) {
